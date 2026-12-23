@@ -971,6 +971,7 @@
     $('#heroBadge').textContent = CFG.titleBadge || '';
     $('#heroSub').textContent = CFG.subtitle || '';
     $('#printLabel').textContent = CFG.printLabel || 'Print';
+    $('#printSub').textContent = CFG.printSub || '';
     selectFrame(state.frame);
     selectPokemon(state.pokemon);
     if (CFG.videoBackground) loadImage(CFG.videoBackground).catch(console.warn);

@@ -10,7 +10,7 @@ window.BOOTH_CONFIG = {
   subtitle: 'Take 3 photos with your favourite Pokemon!',
 
   // Small text printed under the date on the polaroid
-  eventName: 'ART RIOT',
+  eventName: 'EOY',
 
   // Countdown (seconds) before each shot, and number of shots per session
   countdownSeconds: 5,
@@ -23,7 +23,8 @@ window.BOOTH_CONFIG = {
 
   // Label on the review-screen print button; the print file is a plain 3:4 photo
   // (camera + Pokémon, no frame) added to the share alongside everything else.
-  printLabel: 'Print +$8',
+  printLabel: 'Print +$6',
+  printSub: 'Take a real polaroid home :)',      // small line under the Print button; '' to hide
   printWidth: 1200,            // 3:4 -> 1200 x 1600
 
   // Shown on the review screen after AirDrop / Print
