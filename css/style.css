@@ -395,6 +395,23 @@ body[data-state="shooting"] .strip { display: flex; animation: slidein .35s cubi
 .pxbtn.small { padding: 10px 18px; font-size: 18px; box-shadow: inset 0 2px 0 rgba(255,255,255,.9), 0 3px 0 #aeb3bb; }
 .pxbtn.ghost { background: linear-gradient(180deg, #f3f4f6 0%, #e4e7eb 100%); }
 .pxbtn.start { color: #5c6069; }
+/* Primary call-to-action (Print): accent colour + gentle pulse so it reads as the default choice */
+.pxbtn.primary {
+  color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.25);
+  background: linear-gradient(180deg, #5b97e6 0%, var(--accent) 100%);
+  border-color: #2f67b5;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.45), inset 0 -4px 0 rgba(0,0,0,.12), 0 5px 0 #255596, 0 10px 18px rgba(40,45,55,.22);
+  animation: ctaPulse 2.4s ease-in-out infinite;
+}
+.pxbtn.primary:not([disabled]):active { box-shadow: inset 0 2px 0 rgba(255,255,255,.3), inset 0 2px 6px rgba(0,0,0,.15), 0 1px 0 #255596; animation: none; }
+.pxbtn.primary[disabled] { animation: none; }
+.btn-stack { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.05; }
+.btn-stack small { font-size: 15px; font-weight: 500; opacity: .9; margin-top: 4px; }
+.btn-stack small:empty { display: none; }
+@keyframes ctaPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
 #startBtn { margin-left: calc(3vw + 22px); padding: 16px 28px; font-size: 30px; }  /* line up with the panel's visible content */
 body[data-state="shooting"] #startBtn { margin-left: 0; }
 
