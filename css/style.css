@@ -493,3 +493,14 @@ body[data-state="shooting"] #startBtn { margin-left: 0; }
 .modal-box p { margin: 0 0 26px; font-size: 28px; font-weight: 600; color: var(--text); }
 .modal-actions { display: flex; gap: 20px; justify-content: center; }
 .modal-actions .pxbtn { font-size: 26px; padding: 16px 28px; }
+
+/* ---------------- Thank-you screen ---------------- */
+.thanks { position: fixed; inset: 0; z-index: 55; display: flex; align-items: center; justify-content: center; background: rgba(238,240,243,.96); animation: thanksIn .3s ease-out; }
+.thanks[hidden] { display: none; }
+.thanks-box { text-align: center; max-width: 760px; padding: 0 40px; }
+.thanks-title { margin: 0 0 18px; font-size: 64px; font-weight: 700; color: #5c6069; line-height: 1.1; }
+.thanks-title .kao { font-family: -apple-system, 'Hiragino Sans', 'Segoe UI', sans-serif; font-weight: 600; font-size: .8em; white-space: nowrap; }
+.thanks-body { margin: 0; font-size: 28px; line-height: 1.45; color: var(--text); }
+.thanks-hint { margin: 34px 0 0; font-size: 18px; color: var(--muted); animation: hintPulse 1.6s ease-in-out infinite; }
+@keyframes thanksIn { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes hintPulse { 0%,100% { opacity: .5; } 50% { opacity: 1; } }
