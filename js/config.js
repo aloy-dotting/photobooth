@@ -34,8 +34,8 @@ window.BOOTH_CONFIG = {
   // Thank-you screen shown after "Back to Home" (tap or wait to dismiss)
   thanks: {
     title: 'Thank you!!',
-    kaomoji: '(｡♥‿♥｡)',          // drawn in a system font so it renders properly
-    body: 'Hope you love your photos ✧ Have a look around the booth before you go — there\'s lots of cute stuff to take home!',
+    kaomoji: ':D',                 // drawn in a system font so it renders properly
+    body: 'Feel free to look around the booth for more hidden gems hehe >:D',
     ms: 6000,
   },
 
