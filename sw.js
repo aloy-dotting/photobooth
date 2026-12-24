@@ -1,6 +1,6 @@
 /* Service worker: caches the app shell + assets so the booth works offline
    once it has been opened once. Bump CACHE_VERSION whenever assets change. */
-const CACHE_VERSION = 'photobooth-v51';
+const CACHE_VERSION = 'photobooth-v52';
 const ASSETS = [
   './',
   './index.html',
@@ -31,6 +31,8 @@ const ASSETS = [
   './assets/pokemon/gengar-icon.png',
   './assets/pokemon/tinkaton frame.png',
   './assets/pokemon/tinkaton-icon.png',
+  './assets/pokemon/wooper.png',
+  './assets/pokemon/wooper-icon.png',
   './assets/fonts/SmoothMarker.ttf',
   './assets/fonts/Pixellari.ttf',
   './assets/fonts/pixelify-sans-latin-400-normal.woff2',
