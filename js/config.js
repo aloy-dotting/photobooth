@@ -168,6 +168,13 @@ window.BOOTH_CONFIG = {
       guide: null,               // no pose guide yet
     },
     {
+      id: 'wooper',
+      name: 'Wooper',
+      icon: 'assets/pokemon/wooper-icon.png',
+      overlay: 'assets/pokemon/wooper.png',
+      guide: null,               // no pose guide yet
+    },
+    {
       id: 'gengar',
       name: 'Gengar',
       icon: 'assets/pokemon/gengar-icon.png',
