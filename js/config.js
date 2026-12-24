@@ -31,6 +31,14 @@ window.BOOTH_CONFIG = {
   shareDoneText: 'Your photo has been shared!',
   printDoneText: 'Your photo is being printed!',
 
+  // Thank-you screen shown after "Back to Home" (tap or wait to dismiss)
+  thanks: {
+    title: 'Thank you!!',
+    kaomoji: '(｡♥‿♥｡)',          // drawn in a system font so it renders properly
+    body: 'Hope you love your photos ✧ Have a look around the booth before you go — there\'s lots of cute stuff to take home!',
+    ms: 6000,
+  },
+
   // Subtle chromatic aberration on the captured photo (camera + Pokémon only, not the frame)
   chromatic: {
     enabled: true,
@@ -156,7 +164,7 @@ window.BOOTH_CONFIG = {
       id: 'tinkaton',
       name: 'Tinkaton',
       icon: 'assets/pokemon/tinkaton-icon.png',
-      overlay: 'assets/pokemon/tinkaton.png',
+      overlay: 'assets/pokemon/tinkaton frame.png',
       guide: null,               // no pose guide yet
     },
     {

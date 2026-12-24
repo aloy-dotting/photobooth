@@ -900,7 +900,23 @@
   doneBtn.addEventListener('click', () => { homeModal.hidden = false; });
   $('#homeCancel').addEventListener('click', () => { homeModal.hidden = true; });
   homeModal.addEventListener('click', (e) => { if (e.target === homeModal) homeModal.hidden = true; });
-  $('#homeConfirm').addEventListener('click', () => { homeModal.hidden = true; backToSetup(); });
+  $('#homeConfirm').addEventListener('click', () => { homeModal.hidden = true; backToSetup(); showThanks(); });
+
+  // ---------- Thank-you screen ----------
+  const thanksEl = $('#thanks');
+  let thanksTimer = 0;
+  function hideThanks() { clearTimeout(thanksTimer); thanksEl.hidden = true; }
+  function showThanks() {
+    const t = CFG.thanks;
+    if (!t) return;
+    $('#thanksTitle').textContent = t.title || 'Thank you!!';
+    $('#thanksKao').textContent = t.kaomoji || '';
+    $('#thanksBody').textContent = t.body || '';
+    thanksEl.hidden = false;
+    clearTimeout(thanksTimer);
+    thanksTimer = setTimeout(hideThanks, t.ms || 6000);
+  }
+  thanksEl.addEventListener('click', hideThanks);
 
   async function share(withPrint = false) {
     const stamp = fileStamp();
