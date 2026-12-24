@@ -153,6 +153,13 @@ window.BOOTH_CONFIG = {
       guide: null,               // no pose guide yet
     },
     {
+      id: 'tinkaton',
+      name: 'Tinkaton',
+      icon: 'assets/pokemon/tinkaton-icon.png',
+      overlay: 'assets/pokemon/tinkaton.png',
+      guide: null,               // no pose guide yet
+    },
+    {
       id: 'gengar',
       name: 'Gengar',
       icon: 'assets/pokemon/gengar-icon.png',
