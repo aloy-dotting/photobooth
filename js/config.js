@@ -175,6 +175,13 @@ window.BOOTH_CONFIG = {
       guide: null,               // no pose guide yet
     },
     {
+      id: 'psyduck',
+      name: 'Psyduck',
+      icon: 'assets/pokemon/psyduck-icon.png',
+      overlay: 'assets/pokemon/psyduck.png',
+      guide: null,               // no pose guide yet
+    },
+    {
       id: 'gengar',
       name: 'Gengar',
       icon: 'assets/pokemon/gengar-icon.png',
