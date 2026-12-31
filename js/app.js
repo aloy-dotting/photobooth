@@ -1046,7 +1046,47 @@
   ['touchstart', 'pointerdown', 'click'].forEach((ev) => document.addEventListener(ev, () => { if (!wakeLock) keepAwake(); }, { passive: true }));
 
   // ---------- Init ----------
+  // ---------- Hidden staff settings (press & hold the faint gear top-right) ----------
+  const SETTINGS_KEY = 'booth-settings';
+  const defaults = { eventName: CFG.eventName, printLabel: CFG.printLabel };
+  function loadSettings() {
+    try {
+      const o = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+      if (o.eventName) CFG.eventName = o.eventName;
+      if (o.printLabel) CFG.printLabel = o.printLabel;
+    } catch (_) { /* ignore */ }
+  }
+  function applySettings() {
+    renderCaption();
+    renderLists();
+    $('#printLabel').textContent = CFG.printLabel || 'Print';
+  }
+  function initSettings() {
+    const btn = $('#settingsBtn'), modal = $('#settingsModal');
+    const evIn = $('#setEvent'), prIn = $('#setPrint');
+    const open = () => { evIn.value = CFG.eventName; prIn.value = CFG.printLabel; modal.hidden = false; };
+    // press & hold ~700 ms so guests can't open it by accident
+    let hold = 0;
+    const start = (e) => { e.preventDefault(); clearTimeout(hold); hold = setTimeout(open, 700); };
+    const cancel = () => clearTimeout(hold);
+    btn.addEventListener('pointerdown', start);
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => btn.addEventListener(ev, cancel));
+    btn.addEventListener('contextmenu', (e) => e.preventDefault());
+    $('#setCancel').addEventListener('click', () => { modal.hidden = true; });
+    $('#setReset').addEventListener('click', () => { evIn.value = defaults.eventName; prIn.value = defaults.printLabel; });
+    $('#setSave').addEventListener('click', () => {
+      CFG.eventName = (evIn.value.trim() || defaults.eventName);
+      CFG.printLabel = (prIn.value.trim() || defaults.printLabel);
+      try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ eventName: CFG.eventName, printLabel: CFG.printLabel })); } catch (_) { /* ignore */ }
+      modal.hidden = true;
+      applySettings();
+    });
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.hidden = true; });
+  }
+
   async function init() {
+    loadSettings();
+    initSettings();
     body.classList.toggle('mirror', !!CFG.mirror);
     document.documentElement.style.setProperty('--date-rot', (CFG.text.dateRotateDeg || 0) + 'deg');
     renderCaption();
