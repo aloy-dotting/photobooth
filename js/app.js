@@ -166,7 +166,8 @@
 
   function applyParty() {
     state.pokemon = state.party[0];
-    setActive(state.pokemon);
+    // preview shows the Pokémon just tapped (mix mode) so guests see each frame as they build the set
+    setActive(state.mode === 'mix' ? state.party[state.party.length - 1] : state.pokemon);
     // pose guide only for the first Pokémon, and only in same mode
     guideImg.src = (state.mode === 'same' && state.pokemon.guide) || '';
     $('#guideRow').classList.toggle('off', state.mode === 'mix');
@@ -945,7 +946,7 @@
 
   function backToSetup() {
     state.renderToken++;      // cancels any video still rendering
-    setActive(state.party[0]);
+    setActive(state.mode === 'mix' ? state.party[state.party.length - 1] : state.party[0]);
     state.videoReady = true;
     review.hidden = true;
     body.dataset.state = 'setup';
