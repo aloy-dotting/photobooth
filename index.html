@@ -60,7 +60,11 @@
     <section class="panel-col">
       <div class="panel">
         <div class="screen">
-          <div class="screen-title">Choose your Pokemon <span class="screen-sub" id="partyHint">pick up to 3</span></div>
+          <div class="screen-title">Choose your Pokemon <span class="screen-sub" id="partyHint"></span></div>
+          <div class="mode-row" id="modeRow" role="radiogroup" aria-label="Pokemon per shot">
+            <button type="button" class="mode-btn" data-mode="same" id="modeSame">Same Pokemon</button>
+            <button type="button" class="mode-btn" data-mode="mix" id="modeMix">Different each shot</button>
+          </div>
           <div id="listPokemon" class="list" data-list="pokemon"></div>
           <div id="listFrame" class="list" data-list="frame" hidden></div>
         </div>
