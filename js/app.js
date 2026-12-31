@@ -40,7 +40,8 @@
 
   // ---------- State ----------
   const state = {
-    pokemon: CFG.pokemon[0],
+    pokemon: CFG.pokemon[0],   // first of the party (drives the pose guide)
+    party: [CFG.pokemon[0]],   // 1..party.max Pokémon, in selection order
     frame: CFG.frames[0],
     guideOn: true,
     stream: null,
@@ -91,19 +92,23 @@
   }
 
   function renderLists() {
+    const keepScroll = listPokemon.scrollTop;
     listPokemon.innerHTML = '';
     CFG.pokemon.forEach((p) => {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'item' + (p.id === state.pokemon.id ? ' selected' : '') + (p.overlay ? '' : ' disabled');
-      b.innerHTML = `<img class="icon" src="${p.icon}" alt="" /><span>${p.name}</span>${p.overlay ? '' : '<span class="sub">coming soon</span>'}`;
-      b.addEventListener('click', () => selectPokemon(p));
+      const idx = state.party.findIndex((q) => q.id === p.id);
+      const full = state.party.length >= partyMax();
+      b.className = 'item' + (idx >= 0 ? ' selected' : '') + (p.overlay ? '' : ' disabled') + (full ? ' full' : '');
+      b.innerHTML = `${idx >= 0 && partyMax() > 1 ? `<span class="order">${idx + 1}</span>` : ''}<img class="icon" src="${p.icon}" alt="" /><span>${p.name}</span>${p.overlay ? '' : '<span class="sub">coming soon</span>'}`;
+      b.addEventListener('click', () => togglePokemon(p));
       listPokemon.appendChild(b);
     });
+    listPokemon.scrollTop = keepScroll;
 
     listFrame.innerHTML = '';
     const [dd, mm, yy] = todayParts();
-    const guideOn = state.guideOn && !!state.pokemon.guide;
+    const guideOn = state.guideOn && state.party.length === 1 && !!state.pokemon.guide;
     CFG.frames.forEach((f) => {
       const w = f.window;
       const b = document.createElement('button');
@@ -128,13 +133,63 @@
     });
   }
 
-  function selectPokemon(p) {
-    state.pokemon = p;
-    pokemonOverlay.src = p.overlay || '';
-    guideImg.src = p.guide || '';
+  function partyMax() { return Math.max(1, (CFG.party && CFG.party.max) || 1); }
+  function partyLayout(n) {
+    const L = (CFG.party && CFG.party.layouts) || {};
+    return L[n] || L[Object.keys(L).map(Number).sort((a, b) => b - a)[0]] || [{ cx: 0.5, w: 1 }];
+  }
+
+  // Tap to add (up to party.max) / tap again to remove; the party never goes empty.
+  function togglePokemon(p) {
+    if (!p.overlay) return;
+    const i = state.party.findIndex((q) => q.id === p.id);
+    if (i >= 0) { if (state.party.length > 1) state.party.splice(i, 1); }
+    else if (state.party.length < partyMax()) state.party.push(p);
+    else return;
+    applyParty();
+  }
+  function selectPokemon(p) { state.party = [p]; applyParty(); }
+
+  function applyParty() {
+    state.pokemon = state.party[0];
+    renderOverlayPreview();
+    // pose guide only makes sense for a single Pokémon
+    guideImg.src = (state.party.length === 1 && state.pokemon.guide) || '';
+    $('#guideRow').classList.toggle('off', state.party.length > 1);
     applyGuide();
     renderLists();
-    loadImage(p.overlay).catch(console.warn);
+    const hint = $('#partyHint');
+    if (hint) hint.textContent = partyMax() > 1 ? (state.party.length >= partyMax() ? `${partyMax()} of ${partyMax()} picked` : `pick up to ${partyMax()}`) : '';
+    state.party.forEach((q) => loadImage(q.overlay).catch(console.warn));
+  }
+
+  // Live preview: one <img> per party member, placed like drawParty() does.
+  function renderOverlayPreview() {
+    const lay = partyLayout(state.party.length);
+    pokemonOverlay.innerHTML = '';
+    state.party.forEach((q, i) => {
+      const l = lay[i] || lay[lay.length - 1];
+      const img = document.createElement('img');
+      img.src = q.overlay; img.alt = '';
+      img.style.left = (l.cx * 100) + '%';
+      img.style.width = (l.w * 100) + '%';
+      pokemonOverlay.appendChild(img);
+    });
+  }
+
+  // Draw the party into a window rect, bottom-anchored, clipped to the window.
+  function drawParty(ctx, x, y, w, h) {
+    const lay = partyLayout(state.party.length);
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    state.party.forEach((q, i) => {
+      const img = images[q.overlay];
+      if (!img) return;
+      const l = lay[i] || lay[lay.length - 1];
+      const dw = w * l.w, dh = dw * (img.height / img.width);
+      ctx.drawImage(img, x + l.cx * w - dw / 2, y + h - dh, dw, dh);
+    });
+    ctx.restore();
   }
 
   function selectFrame(f) {
@@ -154,7 +209,7 @@
   }
 
   function applyGuide() {
-    const show = state.guideOn && !!state.pokemon.guide;
+    const show = state.guideOn && state.party.length === 1 && !!state.pokemon.guide;
     guideImg.classList.toggle('on', show);
   }
 
@@ -225,8 +280,7 @@
     if (content) drawCover(ctx, content, wx, wy, ww, wh, contentMirrored && CFG.mirror);
 
     // pokemon overlay (live video only — captured shots already have it composed in)
-    const pk = withPokemon && state.pokemon.overlay && images[state.pokemon.overlay];
-    if (pk) drawCover(ctx, pk, wx, wy, ww, wh, false, 'bottom');
+    if (withPokemon) drawParty(ctx, wx, wy, ww, wh);
 
     // flash (video only): whites out the whole window, under the frame
     if (flashAlpha > 0) { ctx.fillStyle = `rgba(255,255,255,${flashAlpha})`; ctx.fillRect(wx, wy, ww, wh); }
@@ -326,8 +380,7 @@
     c.width = pw; c.height = ph;
     const ctx = c.getContext('2d');
     ctx.drawImage(raw, 0, 0);
-    const pk = state.pokemon.overlay && images[state.pokemon.overlay];
-    if (pk) drawCover(ctx, pk, 0, 0, pw, ph, false, 'bottom');
+    drawParty(ctx, 0, 0, pw, ph);
     c.__composed = true;
     const ca = CFG.chromatic;
     if (!ca || !ca.enabled || !ca.amount) return c;
@@ -753,7 +806,7 @@
     // make sure render assets are ready
     await Promise.all([
       loadImage(state.frame.src),
-      loadImage(state.pokemon.overlay),
+      ...state.party.map((q) => loadImage(q.overlay)),
       loadImage(CFG.stamp.src),
       loadImage(CFG.videoBackground),
       document.fonts.load(`100px SmoothMarker`),

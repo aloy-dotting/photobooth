@@ -124,6 +124,18 @@ window.BOOTH_CONFIG = {
 
   // Pokémon. `overlay` sits inside the photo window above the camera;
   // `guide` is an optional pose guide (shown on screen only, never in the output).
+  // Multiple Pokémon per photo. Each layout entry: cx = horizontal centre (0–1 of the
+  // window width), w = overlay width as a fraction of the window width. Overlays are
+  // bottom-anchored and drawn in array order (later = in front).
+  party: {
+    max: 3,
+    layouts: {
+      1: [{ cx: 0.50, w: 1.00 }],
+      2: [{ cx: 0.27, w: 0.78 }, { cx: 0.73, w: 0.78 }],
+      3: [{ cx: 0.18, w: 0.66 }, { cx: 0.82, w: 0.66 }, { cx: 0.50, w: 0.70 }],
+    },
+  },
+
   pokemon: [
     {
       id: 'oshawott',
