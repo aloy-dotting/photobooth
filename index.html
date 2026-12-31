@@ -39,7 +39,7 @@
           <video id="cam" class="cam" autoplay playsinline muted></video>
           <img id="shotPreview" class="shot-preview" alt="" />
           <img id="guide" class="guide" alt="" />
-          <img id="pokemonOverlay" class="pokemon-overlay" alt="" />
+          <div id="pokemonOverlay" class="pokemon-overlay"></div>
           <div id="countdown" class="countdown"></div>
           <div id="camError" class="cam-error" hidden>
             <p>Camera is off.</p>
@@ -60,7 +60,7 @@
     <section class="panel-col">
       <div class="panel">
         <div class="screen">
-          <div class="screen-title">Choose your Pokemon</div>
+          <div class="screen-title">Choose your Pokemon <span class="screen-sub" id="partyHint">pick up to 3</span></div>
           <div id="listPokemon" class="list" data-list="pokemon"></div>
           <div id="listFrame" class="list" data-list="frame" hidden></div>
         </div>
