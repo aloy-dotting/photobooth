@@ -137,8 +137,9 @@ body.mirror .cam { transform: scaleX(-1); }
 .shot-preview.show { display: block; }
 .guide { object-fit: cover; object-position: center bottom; opacity: .42; pointer-events: none; display: none; }
 .guide.on { display: block; }
-.pokemon-overlay { object-fit: cover; object-position: center bottom; pointer-events: none; }
-.pokemon-overlay[src=""], .pokemon-overlay:not([src]) { display: none; }
+.pokemon-overlay { pointer-events: none; overflow: hidden; }
+.pokemon-overlay img { position: absolute; bottom: 0; height: auto; transform: translateX(-50%); }
+.polaroid.mini img.pokemon-overlay { object-fit: cover; object-position: center bottom; }
 
 .flash { position: fixed; inset: 0; z-index: 40; background: #fff; opacity: 0; pointer-events: none; }
 .flash.go { animation: flash .55s ease-out; }
@@ -345,6 +346,14 @@ body[data-state="shooting"] .strip { display: flex; animation: slidein .35s cubi
   filter: drop-shadow(0 2px 2px rgba(0,0,0,.25));
 }
 .item.disabled { opacity: .5; }
+.item .order {
+  position: absolute; left: -8px; top: -8px; width: 30px; height: 30px; border-radius: 50%;
+  background: #2f6fd6; color: #fff; font-size: 17px; font-weight: 700; line-height: 30px; text-align: center;
+  text-shadow: none; box-shadow: 0 2px 0 #1f4f9a; z-index: 3;
+}
+.item.full:not(.selected) { opacity: .45; }
+#guideRow.off { opacity: .35; pointer-events: none; }
+.screen-sub { font-size: 16px; font-weight: 500; color: var(--muted); margin-left: 10px; }
 .item .sub { font-size: 16px; font-weight: 400; margin-left: auto; margin-right: 60px; }
 
 /* ---------------- Frame picker (grid of mini polaroids) ---------------- */
