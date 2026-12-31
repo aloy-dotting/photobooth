@@ -131,6 +131,21 @@
     </div>
   </div>
 
+  <!-- Hidden staff settings: press and hold the faint gear (top-right) -->
+  <button id="settingsBtn" class="settings-btn" type="button" aria-label="Settings"></button>
+  <div id="settingsModal" class="modal" hidden>
+    <div class="modal-box settings-box">
+      <p>Booth settings</p>
+      <label class="field"><span>Event name</span><input id="setEvent" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" /></label>
+      <label class="field"><span>Print button label</span><input id="setPrint" type="text" maxlength="24" autocomplete="off" /></label>
+      <div class="modal-actions">
+        <button id="setReset" class="pxbtn ghost" type="button">Reset</button>
+        <button id="setCancel" class="pxbtn ghost" type="button">Cancel</button>
+        <button id="setSave" class="pxbtn start" type="button">Save</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Thank-you screen (after Back to Home) -->
   <div id="thanks" class="thanks" hidden>
     <div class="thanks-box">
