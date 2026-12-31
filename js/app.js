@@ -41,7 +41,9 @@
   // ---------- State ----------
   const state = {
     pokemon: CFG.pokemon[0],   // first of the party (drives the pose guide)
-    party: [CFG.pokemon[0]],   // 1..party.max Pokémon, in selection order
+    party: [CFG.pokemon[0]],   // 1..party.max Pokémon, in selection order (mix mode)
+    mode: (CFG.party && CFG.party.defaultMode) || 'same',   // 'same' | 'mix'
+    active: CFG.pokemon[0],    // the Pokémon currently drawn (changes per shot in mix mode)
     frame: CFG.frames[0],
     guideOn: true,
     stream: null,
@@ -98,9 +100,9 @@
       const b = document.createElement('button');
       b.type = 'button';
       const idx = state.party.findIndex((q) => q.id === p.id);
-      const full = state.party.length >= partyMax();
+      const full = state.mode === 'mix' && state.party.length >= partyMax();
       b.className = 'item' + (idx >= 0 ? ' selected' : '') + (p.overlay ? '' : ' disabled') + (full ? ' full' : '');
-      b.innerHTML = `${idx >= 0 && partyMax() > 1 ? `<span class="order">${idx + 1}</span>` : ''}<img class="icon" src="${p.icon}" alt="" /><span>${p.name}</span>${p.overlay ? '' : '<span class="sub">coming soon</span>'}`;
+      b.innerHTML = `${idx >= 0 && state.mode === 'mix' ? `<span class="order">${idx + 1}</span>` : ''}<img class="icon" src="${p.icon}" alt="" /><span>${p.name}</span>${p.overlay ? '' : '<span class="sub">coming soon</span>'}`;
       b.addEventListener('click', () => togglePokemon(p));
       listPokemon.appendChild(b);
     });
@@ -108,7 +110,7 @@
 
     listFrame.innerHTML = '';
     const [dd, mm, yy] = todayParts();
-    const guideOn = state.guideOn && state.party.length === 1 && !!state.pokemon.guide;
+    const guideOn = state.guideOn && state.mode === 'same' && !!state.pokemon.guide;
     CFG.frames.forEach((f) => {
       const w = f.window;
       const b = document.createElement('button');
@@ -134,14 +136,26 @@
   }
 
   function partyMax() { return Math.max(1, (CFG.party && CFG.party.max) || 1); }
-  function partyLayout(n) {
-    const L = (CFG.party && CFG.party.layouts) || {};
-    return L[n] || L[Object.keys(L).map(Number).sort((a, b) => b - a)[0]] || [{ cx: 0.5, w: 1 }];
+  // Pokémon for shot i (0-based): same mode → always the first pick; mix → cycle through picks.
+  function pokemonForShot(i) {
+    if (state.mode !== 'mix') return state.party[0];
+    return state.party[i % state.party.length];
   }
 
-  // Tap to add (up to party.max) / tap again to remove; the party never goes empty.
+  function setMode(mode) {
+    state.mode = mode === 'mix' ? 'mix' : 'same';
+    if (state.mode === 'same') state.party = [state.party[0]];
+    $('#modeSame').classList.toggle('on', state.mode === 'same');
+    $('#modeMix').classList.toggle('on', state.mode === 'mix');
+    $('#modeSame').setAttribute('aria-checked', state.mode === 'same');
+    $('#modeMix').setAttribute('aria-checked', state.mode === 'mix');
+    applyParty();
+  }
+
+  // same mode: tap = pick. mix mode: tap to add (up to max) / tap again to remove; never empty.
   function togglePokemon(p) {
     if (!p.overlay) return;
+    if (state.mode !== 'mix') { state.party = [p]; applyParty(); return; }
     const i = state.party.findIndex((q) => q.id === p.id);
     if (i >= 0) { if (state.party.length > 1) state.party.splice(i, 1); }
     else if (state.party.length < partyMax()) state.party.push(p);
@@ -152,44 +166,38 @@
 
   function applyParty() {
     state.pokemon = state.party[0];
-    renderOverlayPreview();
-    // pose guide only makes sense for a single Pokémon
-    guideImg.src = (state.party.length === 1 && state.pokemon.guide) || '';
-    $('#guideRow').classList.toggle('off', state.party.length > 1);
+    setActive(state.pokemon);
+    // pose guide only for the first Pokémon, and only in same mode
+    guideImg.src = (state.mode === 'same' && state.pokemon.guide) || '';
+    $('#guideRow').classList.toggle('off', state.mode === 'mix');
     applyGuide();
     renderLists();
     const hint = $('#partyHint');
-    if (hint) hint.textContent = partyMax() > 1 ? (state.party.length >= partyMax() ? `${partyMax()} of ${partyMax()} picked` : `pick up to ${partyMax()}`) : '';
+    if (hint) {
+      if (state.mode !== 'mix') hint.textContent = '';
+      else {
+        const n = state.party.length, max = partyMax();
+        hint.textContent = n >= max ? `${n} of ${max} picked` : (n === 1 ? `pick up to ${max} — one per shot` : `${n} picked — shot ${n + 1} repeats #1`);
+      }
+    }
     state.party.forEach((q) => loadImage(q.overlay).catch(console.warn));
   }
 
-  // Live preview: one <img> per party member, placed like drawParty() does.
-  function renderOverlayPreview() {
-    const lay = partyLayout(state.party.length);
+  // Switch the Pokémon that is drawn (live preview + captures).
+  function setActive(q) {
+    state.active = q;
     pokemonOverlay.innerHTML = '';
-    state.party.forEach((q, i) => {
-      const l = lay[i] || lay[lay.length - 1];
+    if (q && q.overlay) {
       const img = document.createElement('img');
       img.src = q.overlay; img.alt = '';
-      img.style.left = (l.cx * 100) + '%';
-      img.style.width = (l.w * 100) + '%';
       pokemonOverlay.appendChild(img);
-    });
+    }
   }
 
-  // Draw the party into a window rect, bottom-anchored, clipped to the window.
-  function drawParty(ctx, x, y, w, h) {
-    const lay = partyLayout(state.party.length);
-    ctx.save();
-    ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-    state.party.forEach((q, i) => {
-      const img = images[q.overlay];
-      if (!img) return;
-      const l = lay[i] || lay[lay.length - 1];
-      const dw = w * l.w, dh = dw * (img.height / img.width);
-      ctx.drawImage(img, x + l.cx * w - dw / 2, y + h - dh, dw, dh);
-    });
-    ctx.restore();
+  // Draw a Pokémon overlay into a window rect (cover, bottom-anchored).
+  function drawPokemon(ctx, x, y, w, h, q = state.active) {
+    const img = q && q.overlay && images[q.overlay];
+    if (img) drawCover(ctx, img, x, y, w, h, false, 'bottom');
   }
 
   function selectFrame(f) {
@@ -209,7 +217,7 @@
   }
 
   function applyGuide() {
-    const show = state.guideOn && state.party.length === 1 && !!state.pokemon.guide;
+    const show = state.guideOn && state.mode === 'same' && !!state.pokemon.guide;
     guideImg.classList.toggle('on', show);
   }
 
@@ -280,7 +288,7 @@
     if (content) drawCover(ctx, content, wx, wy, ww, wh, contentMirrored && CFG.mirror);
 
     // pokemon overlay (live video only — captured shots already have it composed in)
-    if (withPokemon) drawParty(ctx, wx, wy, ww, wh);
+    if (withPokemon) drawPokemon(ctx, wx, wy, ww, wh);
 
     // flash (video only): whites out the whole window, under the frame
     if (flashAlpha > 0) { ctx.fillStyle = `rgba(255,255,255,${flashAlpha})`; ctx.fillRect(wx, wy, ww, wh); }
@@ -380,7 +388,7 @@
     c.width = pw; c.height = ph;
     const ctx = c.getContext('2d');
     ctx.drawImage(raw, 0, 0);
-    drawParty(ctx, 0, 0, pw, ph);
+    drawPokemon(ctx, 0, 0, pw, ph);
     c.__composed = true;
     const ca = CFG.chromatic;
     if (!ca || !ca.enabled || !ca.amount) return c;
@@ -461,7 +469,8 @@
       cap.busy = true;
       const t = performance.now() - cap.t0;
       drawCover(ctx, cam, 0, 0, cw, ch, CFG.mirror);
-      c.toBlob((blob) => { if (blob) cap.frames.push({ t, blob }); cap.busy = false; }, 'image/jpeg', 0.8);
+      const pk = state.active;
+      c.toBlob((blob) => { if (blob) cap.frames.push({ t, blob, pk }); cap.busy = false; }, 'image/jpeg', 0.8);
     }
     cap.start = () => { cap.t0 = performance.now(); cap.frames = []; cap.shots = []; cap.timer = setInterval(grab, 1000 / fps); grab(); };
     cap.markShot = (photo) => { cap.shots.push({ t: performance.now() - cap.t0, photo }); };
@@ -589,7 +598,7 @@
       if (state.renderToken !== token || encErr) break;
       const e = timeline[k];
       let src = videoCanvas;
-      if (e.kind === 'frame') { const bm = await bitmapAt(e.idx); if (bm) last = bm; paint(last, 0); }
+      if (e.kind === 'frame') { const bm = await bitmapAt(e.idx); if (bm) last = bm; const fr = cap.frames[e.idx]; if (fr && fr.pk) state.active = fr.pk; paint(last, 0); }
       else if (e.flash > 0) paint(e.photo, e.flash);
       else src = paintCached(e.photo);
       const vf = new VideoFrame(src, { timestamp: Math.round(k * 1e6 / fps), duration: Math.round(1e6 / fps) });
@@ -691,8 +700,10 @@
           const el = performance.now() - start;
           if (el >= dur) break;
           const srcT = seg.from + el * speed;
-          const bm = await bitmapAt(frameAt(srcT));
+          const fi2 = frameAt(srcT);
+          const bm = await bitmapAt(fi2);
           if (bm) last = bm;
+          const fr = cap.frames[fi2]; if (fr && fr.pk) state.active = fr.pk;
           paint(last, 0);
           await raf();
           if (state.renderToken !== token) break;
@@ -824,6 +835,7 @@
     try {
     for (let i = 0; i < CFG.shotsPerSession; i++) {
       setCounter(i + 1);
+      setActive(pokemonForShot(i));
       await countdown(CFG.countdownSeconds);
 
       // capture: grab the frame, then a quick white flash to show the shot was taken
@@ -933,6 +945,7 @@
 
   function backToSetup() {
     state.renderToken++;      // cancels any video still rendering
+    setActive(state.party[0]);
     state.videoReady = true;
     review.hidden = true;
     body.dataset.state = 'setup';
@@ -1041,8 +1054,13 @@
     $('#heroSub').textContent = CFG.subtitle || '';
     $('#printLabel').textContent = CFG.printLabel || 'Print';
     $('#printSub').textContent = CFG.printSub || '';
+    $('#modeSame').textContent = (CFG.party && CFG.party.sameLabel) || 'Same Pokemon';
+    $('#modeMix').textContent = (CFG.party && CFG.party.mixLabel) || 'Different each shot';
+    $('#modeSame').addEventListener('click', () => setMode('same'));
+    $('#modeMix').addEventListener('click', () => setMode('mix'));
+    if (partyMax() <= 1) $('#modeRow').hidden = true;
     selectFrame(state.frame);
-    selectPokemon(state.pokemon);
+    setMode(state.mode);
     if (CFG.videoBackground) loadImage(CFG.videoBackground).catch(console.warn);
     CFG.frames.forEach((f) => { loadImage(f.src).catch(console.warn); loadImage(f.stamp || CFG.stamp.src).catch(console.warn); });
     document.fonts.load('100px SmoothMarker').catch(() => {});
